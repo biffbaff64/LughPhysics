@@ -1,0 +1,10 @@
+^C:\DEVELOPMENT\PROJECTS\CSHARP\LUGHPHYSICS\NATIVE\BUILD\CMAKEFILES\BF88607BB2826413B3A9A5E0D051B3B1\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Development/Projects/CSharp/LughPhysics/native -BC:/Development/Projects/CSharp/LughPhysics/native/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Development/Projects/CSharp/LughPhysics/native/build/lughbox2d.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

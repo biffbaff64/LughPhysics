@@ -1,0 +1,10 @@
+^C:\DEVELOPMENT\PROJECTS\CSHARP\LUGHPHYSICS\NATIVE\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Development/Projects/CSharp/LughPhysics/native -BC:/Development/Projects/CSharp/LughPhysics/native/build --check-stamp-file C:/Development/Projects/CSharp/LughPhysics/native/build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

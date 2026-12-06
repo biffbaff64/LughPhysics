@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Development\Projects\CSharp\LughPhysics\native\build\CMakeFiles\bf88607bb2826413b3a9a5e0d051b3b1\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{D4B500DE-F971-3334-A18B-1C3C2DFA71A4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
