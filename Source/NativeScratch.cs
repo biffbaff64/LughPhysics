@@ -31,11 +31,17 @@ namespace LughPhysics.Source;
 /// </summary>
 internal sealed class NativeScratch
 {
+    /// <summary>
+    /// The native address to pass to the jni* functions.
+    /// </summary>
+    public long Address => ( long )_ptr;
+
     private readonly IntPtr _ptr;
 
-    /// <summary> The native address to pass to the jni* functions. </summary>
-    public long Address => (long)_ptr;
-
+    /// <summary>
+    /// Creates a new block of unmanaged memory.
+    /// </summary>
+    /// <param name="sizeInBytes"></param>
     public NativeScratch( int sizeInBytes )
     {
         _ptr = Marshal.AllocHGlobal( sizeInBytes );
@@ -46,14 +52,22 @@ internal sealed class NativeScratch
         }
     }
 
-    /// <summary> Reads a float at the given byte offset. </summary>
+    /// <summary>
+    /// Reads a float at the given byte offset.
+    /// </summary>
     public float GetFloat( int byteOffset )
     {
         return BitConverter.Int32BitsToSingle( Marshal.ReadInt32( _ptr, byteOffset ) );
     }
 
+    /// <inheritdoc />
     ~NativeScratch()
     {
         Marshal.FreeHGlobal( _ptr );
     }
 }
+
+// ============================================================================
+// ============================================================================
+
+

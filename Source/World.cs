@@ -22,29 +22,27 @@
 // SOFTWARE.
 // ///////////////////////////////////////////////////////////////////////////////
 
-using System.Runtime.InteropServices;
-
-using JetBrains.Annotations;
-
 using LughPhysics.Source.Joints;
 
 using LughSharp.Source.Collections;
-using LughSharp.Source.Maths;
 using LughSharp.Source.Utils.Exceptions;
 using LughSharp.Source.Utils.Pooling;
 
 namespace LughPhysics.Source;
 
+/// <summary>
+/// Represents a physics world in which bodies and fixtures can be created and simulated.
+/// </summary>
 [PublicAPI]
 public sealed class World
 {
     /// <summary>
-    /// pool for bodies, initialised in the constructor.
+    /// Pool for bodies, initialised in the constructor.
     /// </summary>
     public readonly Pool< Body > FreeBodies;
 
     /// <summary>
-    /// pool for fixtures
+    /// Pool for fixtures
     /// </summary>
     public readonly Pool< Fixture > FreeFixtures = new( 100, 200 )
     {
@@ -59,8 +57,9 @@ public sealed class World
     public long Addr;
 
     private long CheckedAddr => Addr != 0
-        ? Addr
-        : throw new ObjectDisposedException( nameof( World ), "This World has been disposed." );
+                                    ? Addr
+                                    : throw new ObjectDisposedException( nameof( World ),
+                                                                         "This World has been disposed." );
 
     // NOTE:
     // This class in LibGDX used a LongMap<> for the following.
@@ -163,7 +162,8 @@ public sealed class World
     private delegate bool ReportFixtureCallback( nint ctx, long fixtureAddr );
 
     [UnmanagedFunctionPointer( CallingConvention.Cdecl )]
-    private delegate float ReportRayFixtureCallback( nint ctx, long fixtureAddr, float px, float py, float nx, float ny, float fraction );
+    private delegate float ReportRayFixtureCallback( nint ctx, long fixtureAddr, float px, float py, float nx, float ny,
+                                                     float fraction );
 
     [UnmanagedFunctionPointer( CallingConvention.Cdecl )]
     [return: MarshalAs( UnmanagedType.U1 )]
@@ -174,19 +174,22 @@ public sealed class World
     private delegate bool UseDefaultFilterCallback( nint ctx );
 
     // Held in static fields so the delegates (and their native thunks) are never collected.
-    private static readonly ContactEventCallback       _beginContactCb  = NativeBeginContact;
-    private static readonly ContactEventCallback       _endContactCb    = NativeEndContact;
-    private static readonly ContactPairCallback        _preSolveCb      = NativePreSolve;
-    private static readonly ContactPairCallback        _postSolveCb     = NativePostSolve;
-    private static readonly ReportFixtureCallback      _reportFixtureCb = NativeReportFixture;
-    private static readonly ReportRayFixtureCallback   _reportRayCb     = NativeReportRayFixture;
-    private static readonly ShouldCollideCallback      _shouldCollideCb = NativeShouldCollide;
-    private static readonly UseDefaultFilterCallback   _useDefaultCb    = NativeUseDefaultFilter;
+    private static readonly ContactEventCallback     _beginContactCb  = NativeBeginContact;
+    private static readonly ContactEventCallback     _endContactCb    = NativeEndContact;
+    private static readonly ContactPairCallback      _preSolveCb      = NativePreSolve;
+    private static readonly ContactPairCallback      _postSolveCb     = NativePostSolve;
+    private static readonly ReportFixtureCallback    _reportFixtureCb = NativeReportFixture;
+    private static readonly ReportRayFixtureCallback _reportRayCb     = NativeReportRayFixture;
+    private static readonly ShouldCollideCallback    _shouldCollideCb = NativeShouldCollide;
+    private static readonly UseDefaultFilterCallback _useDefaultCb    = NativeUseDefaultFilter;
 
     private GCHandle _selfHandle;
 
     private System.Runtime.ExceptionServices.ExceptionDispatchInfo? _pendingCallbackException;
 
+    /// <summary>
+    /// Registers native callbacks for the world.
+    /// </summary>
     private void RegisterNativeCallbacks()
     {
         _selfHandle = GCHandle.Alloc( this );
@@ -202,12 +205,19 @@ public sealed class World
                       Marshal.GetFunctionPointerForDelegate( _shouldCollideCb ),
                       Marshal.GetFunctionPointerForDelegate( _useDefaultCb ) );
     }
-
+    
+    /// <summary>
+    /// Stores the pending callback exception.
+    /// </summary>
+    /// <param name="e"> The exception to store. </param>
     private void StorePendingCallbackException( Exception e )
     {
         _pendingCallbackException ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture( e );
     }
 
+    /// <summary>
+    /// Throws an <see cref="ObjectDisposedException"/> if this world has already been disposed.
+    /// </summary>
     private void ThrowIfDisposed()
     {
         if ( Addr == 0 )
@@ -216,6 +226,9 @@ public sealed class World
         }
     }
 
+    /// <summary>
+    /// Throws a PendingCallbackException if one has been stored.
+    /// </summary>
     private void ThrowPendingCallbackException()
     {
         System.Runtime.ExceptionServices.ExceptionDispatchInfo? pending = _pendingCallbackException;
@@ -226,65 +239,143 @@ public sealed class World
         pending.Throw();
     }
 
+    /// <summary>
+    /// Returns the world associated with the given context, or <c>null</c> if the context is invalid.
+    /// </summary>
+    /// <param name="ctx">The context to retrieve the world from.</param>
+    /// <returns>The world associated with the given context, or <c>null</c> if the context is invalid.</returns>
     private static World? WorldFromContext( nint ctx )
     {
         return ctx == 0 ? null : GCHandle.FromIntPtr( ctx ).Target as World;
     }
 
+    /// <summary>
+    ///  
+    /// </summary>
+    /// <param name="ctx"></param>
+    /// <param name="contactAddr"></param>
     private static void NativeBeginContact( nint ctx, long contactAddr )
     {
         World? world = WorldFromContext( ctx );
+
         if ( world == null ) return;
 
-        try { world.BeginContact( contactAddr ); }
-        catch ( Exception e ) { world.StorePendingCallbackException( e ); }
+        try
+        {
+            world.BeginContact( contactAddr );
+        }
+        catch ( Exception e )
+        {
+            world.StorePendingCallbackException( e );
+        }
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="ctx"></param>
+    /// <param name="contactAddr"></param>
     private static void NativeEndContact( nint ctx, long contactAddr )
     {
         World? world = WorldFromContext( ctx );
+
         if ( world == null ) return;
 
-        try { world.EndContact( contactAddr ); }
-        catch ( Exception e ) { world.StorePendingCallbackException( e ); }
+        try
+        {
+            world.EndContact( contactAddr );
+        }
+        catch ( Exception e )
+        {
+            world.StorePendingCallbackException( e );
+        }
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <returns></returns>
     private static void NativePreSolve( nint ctx, long contactAddr, long manifoldAddr )
     {
         World? world = WorldFromContext( ctx );
+
         if ( world == null ) return;
 
-        try { world.PreSolve( contactAddr, manifoldAddr ); }
-        catch ( Exception e ) { world.StorePendingCallbackException( e ); }
+        try
+        {
+            world.PreSolve( contactAddr, manifoldAddr );
+        }
+        catch ( Exception e )
+        {
+            world.StorePendingCallbackException( e );
+        }
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="ctx"></param>
+    /// <param name="contactAddr"></param>
+    /// <param name="impulseAddr"></param>
     private static void NativePostSolve( nint ctx, long contactAddr, long impulseAddr )
     {
         World? world = WorldFromContext( ctx );
+
         if ( world == null ) return;
 
-        try { world.PostSolve( contactAddr, impulseAddr ); }
-        catch ( Exception e ) { world.StorePendingCallbackException( e ); }
+        try
+        {
+            world.PostSolve( contactAddr, impulseAddr );
+        }
+        catch ( Exception e )
+        {
+            world.StorePendingCallbackException( e );
+        }
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="ctx"></param>
+    /// <param name="fixtureAddr"></param>
+    /// <returns></returns>
     private static bool NativeReportFixture( nint ctx, long fixtureAddr )
     {
         World? world = WorldFromContext( ctx );
+
         if ( world == null ) return false;
 
-        try { return world.ReportFixture( fixtureAddr ); }
-        catch ( Exception e ) { world.StorePendingCallbackException( e ); }
+        try
+        {
+            return world.ReportFixture( fixtureAddr );
+        }
+        catch ( Exception e )
+        {
+            world.StorePendingCallbackException( e );
+        }
 
         return false; // stop the query
     }
 
-    private static float NativeReportRayFixture( nint ctx, long fixtureAddr, float px, float py, float nx, float ny, float fraction )
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <returns></returns>
+    private static float NativeReportRayFixture( nint ctx, long fixtureAddr, float px, float py, float nx, float ny,
+                                                 float fraction )
     {
         World? world = WorldFromContext( ctx );
+
         if ( world == null ) return 0f;
 
-        try { return world.ReportRayFixture( fixtureAddr, px, py, nx, ny, fraction ); }
-        catch ( Exception e ) { world.StorePendingCallbackException( e ); }
+        try
+        {
+            return world.ReportRayFixture( fixtureAddr, px, py, nx, ny, fraction );
+        }
+        catch ( Exception e )
+        {
+            world.StorePendingCallbackException( e );
+        }
 
         return 0f; // terminate the ray cast
     }
@@ -292,10 +383,17 @@ public sealed class World
     private static bool NativeShouldCollide( nint ctx, long fixtureA, long fixtureB )
     {
         World? world = WorldFromContext( ctx );
+
         if ( world == null ) return true;
 
-        try { return world.ContactFilter( fixtureA, fixtureB ); }
-        catch ( Exception e ) { world.StorePendingCallbackException( e ); }
+        try
+        {
+            return world.ContactFilter( fixtureA, fixtureB );
+        }
+        catch ( Exception e )
+        {
+            world.StorePendingCallbackException( e );
+        }
 
         return true;
     }
@@ -303,10 +401,12 @@ public sealed class World
     private static bool NativeUseDefaultFilter( nint ctx )
     {
         World? world = WorldFromContext( ctx );
+
         return world == null || world.GetUseDefaultContactFilter();
     }
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_SetCallbacks", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_SetCallbacks",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void SetCallbacks( long addr,
                                              nint ctx,
                                              nint beginContact,
@@ -413,7 +513,7 @@ public sealed class World
     public void DestroyBody( Body body )
     {
         ThrowIfDisposed();
-        _ = body.CheckedAddr;     // throws if the body was already destroyed
+        _ = body.CheckedAddr; // throws if the body was already destroyed
         List< JointEdge > jointList = body.GetJointList();
 
         while ( jointList.Count > 0 )
@@ -759,7 +859,7 @@ public sealed class World
     public void DestroyJoint( Joint joint )
     {
         ThrowIfDisposed();
-        _ = joint.CheckedAddr;    // throws if the joint was already destroyed
+        _              = joint.CheckedAddr; // throws if the joint was already destroyed
         joint.UserData = null;
         Joints.Remove( joint.Addr );
         joint.JointEdgeA.Other.Joints.Remove( joint.JointEdgeB );
@@ -1013,8 +1113,8 @@ public sealed class World
         // Everything this world owned now points at freed native memory.
         foreach ( Body body in Bodies.Values ) body.Addr = 0;
         foreach ( Fixture fixture in Fixtures.Values ) fixture.Invalidate();
-        foreach ( Joint joint in Joints.Values ) joint.Addr = 0;
-        foreach ( Contact contact in _contacts ) contact.Addr = 0;
+        foreach ( Joint joint in Joints.Values ) joint.Addr       = 0;
+        foreach ( Contact contact in _contacts ) contact.Addr     = 0;
         foreach ( Contact contact in _freeContacts ) contact.Addr = 0;
 
         Bodies.Clear();
@@ -1170,7 +1270,8 @@ public sealed class World
         return (jlong)world;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateBody", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateBody",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateBody(
         long addr,
         int type,
@@ -1209,7 +1310,8 @@ public sealed class World
         return (jlong)body;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDestroyBody", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDestroyBody",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniDestroyBody( long addr, long bodyAddr );
     /*
         b2World* world = (b2World*)addr;
@@ -1223,7 +1325,8 @@ public sealed class World
         world->SetContactListener(0);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDestroyFixture", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDestroyFixture",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniDestroyFixture( long addr, long bodyAddr, long fixtureAddr );
     /*
         b2World* world = (b2World*)(addr);
@@ -1238,7 +1341,8 @@ public sealed class World
         world->SetContactListener(0);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDeactivateBody", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDeactivateBody",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniDeactivateBody( long addr, long bodyAddr );
     /*
         b2World* world = (b2World*)(addr);
@@ -1252,7 +1356,8 @@ public sealed class World
         world->SetContactListener(0);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateWheelJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateWheelJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateWheelJoint(
         long addr,
         long bodyA,
@@ -1287,7 +1392,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateRopeJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateRopeJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateRopeJoint(
         long addr,
         long bodyA,
@@ -1311,7 +1417,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateDistanceJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateDistanceJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateDistanceJoint(
         long addr,
         long bodyA,
@@ -1339,7 +1446,8 @@ public sealed class World
        return (jlong)world->CreateJoint(&def);
    */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateFrictionJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateFrictionJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateFrictionJoint(
         long addr,
         long bodyA,
@@ -1364,7 +1472,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateGearJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateGearJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateGearJoint(
         long addr,
         long bodyA,
@@ -1385,7 +1494,8 @@ public sealed class World
        return (jlong)world->CreateJoint(&def);
    */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateMotorJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateMotorJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateMotorJoint(
         long addr,
         long bodyA,
@@ -1411,7 +1521,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateMouseJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateMouseJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateMouseJoint(
         long addr,
         long bodyA,
@@ -1435,7 +1546,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreatePrismaticJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreatePrismaticJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreatePrismaticJoint(
         long addr,
         long bodyA,
@@ -1473,7 +1585,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreatePulleyJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreatePulleyJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreatePulleyJoint(
         long addr,
         long bodyA,
@@ -1507,7 +1620,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateRevoluteJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateRevoluteJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateRevoluteJoint(
         long addr,
         long bodyA,
@@ -1542,7 +1656,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateWeldJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniCreateWeldJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateWeldJoint(
         long addr,
         long bodyA,
@@ -1570,7 +1685,8 @@ public sealed class World
         return (jlong)world->CreateJoint(&def);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDestroyJoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDestroyJoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniDestroyJoint( long addr, long jointAddr );
     /*
         b2World* world = (b2World*)addr;
@@ -1601,63 +1717,72 @@ public sealed class World
         world->SetContactListener(0);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniClearForces", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniClearForces",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniClearForces( long addr );
     /*
         b2World* world = (b2World*)addr;
         world->ClearForces();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetWarmStarting", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetWarmStarting",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetWarmStarting( long addr, [MarshalAs( UnmanagedType.U1 )] bool flag );
     /*
         b2World* world = (b2World*)addr;
         world->SetWarmStarting(flag);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetContiousPhysics", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetContiousPhysics",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetContiousPhysics( long addr, [MarshalAs( UnmanagedType.U1 )] bool flag );
     /*
         b2World* world = (b2World*)addr;
         world->SetContinuousPhysics(flag);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetProxyCount", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetProxyCount",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern int jniGetProxyCount( long addr );
     /*
         b2World* world = (b2World*)addr;
         return world->GetProxyCount();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetBodyCount", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetBodyCount",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern int jniGetBodyCount( long addr );
     /*
         b2World* world = (b2World*)addr;
         return world->GetBodyCount();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetJointcount", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetJointcount",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern int jniGetJointcount( long addr );
     /*
         b2World* world = (b2World*)addr;
         return world->GetJointCount();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetContactCount", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetContactCount",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern int jniGetContactCount( long addr );
     /*
         b2World* world = (b2World*)addr;
         return world->GetContactCount();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetGravity", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetGravity",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetGravity( long addr, float gravityX, float gravityY );
     /*
         b2World* world = (b2World*)addr;
         world->SetGravity( b2Vec2( gravityX, gravityY ) );
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetGravity", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetGravity",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetGravity( long addr, [In, Out] float[] gravity );
     /*
         b2World* world = (b2World*)addr;
@@ -1674,14 +1799,16 @@ public sealed class World
         return world->IsLocked();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetAutoClearForces", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniSetAutoClearForces",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetAutoClearForces( long addr, [MarshalAs( UnmanagedType.U1 )] bool flag );
     /*
         b2World* world = (b2World*)addr;
         world->SetAutoClearForces(flag);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetAutoClearForces", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetAutoClearForces",
+                CallingConvention = CallingConvention.Cdecl )]
     [return: MarshalAs( UnmanagedType.U1 )]
     private static extern bool jniGetAutoClearForces( long addr );
     /*
@@ -1689,7 +1816,8 @@ public sealed class World
         return world->GetAutoClearForces();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniQueryAABB", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniQueryAABB",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniQueryAABB(
         long addr,
         float lowX,
@@ -1706,7 +1834,8 @@ public sealed class World
         world->QueryAABB( &callback, aabb );
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetContactList", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniGetContactList",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetContactList( long addr, [In, Out] long[] contacts );
     /*
         b2World* world = (b2World*)addr;
@@ -1720,6 +1849,10 @@ public sealed class World
         }
     */
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="addr"></param>
     [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniDispose", CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniDispose( long addr );
     /*
@@ -1731,25 +1864,34 @@ public sealed class World
     /// Sets the box2d velocity threshold globally, for all World instances.
     /// </summary>
     /// <param name="threshold"> the threshold, default 1.0f </param>
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_setVelocityThreshold", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_setVelocityThreshold",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void setVelocityThreshold( float threshold );
     /*
         b2_velocityThreshold = threshold;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_getVelocityThreshold", CallingConvention = CallingConvention.Cdecl )]
+    /// <summary>
+    /// Gets the box2d velocity threshold, for all World instances.
+    /// </summary>
+    /// <returns></returns>
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_getVelocityThreshold",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern float getVelocityThreshold();
     /*
         return b2_velocityThreshold;
     */
 
+    /// <summary>
+    /// Performs a ray cast query on the world.
+    /// </summary>
+    /// <param name="addr"> The address of the world instance. </param>
+    /// <param name="aX"> The x-coordinate of the starting point of the ray. </param>
+    /// <param name="aY"> The y-coordinate of the starting point of the ray. </param>
+    /// <param name="bX"> The x-coordinate of the ending point of the ray. </param>
+    /// <param name="bY"> The y-coordinate of the ending point of the ray. </param>
     [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_World_jniRayCast", CallingConvention = CallingConvention.Cdecl )]
-    private static extern void jniRayCast(
-        long addr,
-        float aX,
-        float aY,
-        float bX,
-        float bY );
+    private static extern void jniRayCast( long addr, float aX, float aY, float bX, float bY );
     /*
         b2World *world = (b2World*)addr;
         CustomRayCastCallback callback( env, object );

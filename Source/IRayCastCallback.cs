@@ -22,10 +22,11 @@
 // SOFTWARE.
 // ///////////////////////////////////////////////////////////////////////////////
 
-using JetBrains.Annotations;
-
 namespace LughPhysics.Source;
 
+/// <summary>
+/// 
+/// </summary>
 [PublicAPI]
 public interface IRayCastCallback
 {

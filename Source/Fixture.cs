@@ -32,10 +32,6 @@ namespace LughPhysics.Source;
 public class Fixture( Body? body, long addr )
 {
     public long    Addr     { get; set; } = addr;
-
-    internal long CheckedAddr => Addr != 0
-        ? Addr
-        : throw new ObjectDisposedException( nameof( Fixture ), "This fixture is no longer valid: its World was disposed, or the fixture was destroyed." );
     public object? UserData { get; set; }
 
     /// <summary>
@@ -70,6 +66,11 @@ public class Fixture( Body? body, long addr )
         if ( Shape != null ) Shape.Addr = 0;
     }
 
+    /// <summary>
+    /// Resets this fixture to the given body and address.
+    /// </summary>
+    /// <param name="body"> The body to which this fixture is attached. </param>
+    /// <param name="addr"> The native address of the fixture. </param>
     public void Reset( Body body, long addr )
     {
         this.Body        = body;
@@ -272,6 +273,19 @@ public class Fixture( Body? body, long addr )
     {
         jniSetRestitution( CheckedAddr, restitution );
     }
+
+    /// <summary>
+    /// Gets the native fixture address when the fixture is still valid.
+    /// </summary>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the fixture has been destroyed or its world has been disposed.
+    /// </exception>
+    internal long CheckedAddr => Addr != 0
+                                     ? Addr
+                                     : throw new ObjectDisposedException( nameof( Fixture ),
+                                                                          "This fixture is no longer valid: "
+                                                                        + "its World was disposed, or the "
+                                                                        + "fixture was destroyed." );
 
     // ========================================================================
     // ========================================================================

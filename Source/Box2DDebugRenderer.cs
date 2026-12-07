@@ -42,10 +42,16 @@ public class Box2DDebugRenderer
     public static readonly Color AabbColor      = new( 1.0f, 0, 1.0f, 1f );
     public static readonly Color VelocityColor  = new( 1.0f, 0, 0f, 1f );
 
-    /** the immediate mode renderer to output our debug drawings **/
+    // ========================================================================
+
+    /// <summary>
+    /// The immediate mode renderer to output our debug drawings.
+    /// </summary>
     protected ShapeRenderer Renderer;
 
-    /** vertices for polygon rendering **/
+    // ========================================================================
+
+    // vertices for polygon rendering
     private static readonly Vector2[] _vertices = new Vector2[ 1000 ];
 
     private static readonly Vector2 _lower = new();
@@ -88,7 +94,10 @@ public class Box2DDebugRenderer
         this._drawContacts       = drawContacts;
     }
 
-    /** This assumes that the projection matrix has already been set. */
+    /// <summary>
+    /// Renders the debug information.
+    /// This assumes that the projection matrix has already been set.
+    /// </summary>
     public void Render( World world, Matrix4 projMatrix )
     {
         Renderer.ProjectionMatrix = projMatrix;

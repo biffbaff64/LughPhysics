@@ -24,6 +24,9 @@
 
 namespace LughPhysics.Source;
 
+/// <summary>
+/// Represents a manifold between two bodies.
+/// </summary>
 [PublicAPI]
 public class Manifold( long a )
 {
@@ -36,6 +39,8 @@ public class Manifold( long a )
 
     public long Addr { get; set; } = a;
 
+    // ========================================================================
+    
     private static readonly ManifoldPoint[] _points = new[]
     {
         new ManifoldPoint(),
@@ -49,6 +54,9 @@ public class Manifold( long a )
 
     // ========================================================================
 
+    /// <summary>
+    /// Gets the manifold type, either <b>Circle, FaceA, or FaceB.</b>
+    /// </summary>
     public ManifoldType GetManifoldType()
     {
         int type = jniGetType( Addr );
@@ -60,11 +68,17 @@ public class Manifold( long a )
         return ManifoldType.Circle;
     }
 
+    /// <summary>
+    /// Gets the number of points in the manifold.
+    /// </summary>
     public int GetPointCount()
     {
         return jniGetPointCount( Addr );
     }
 
+    /// <summary>
+    /// Gets the local normal of the manifold.
+    /// </summary>
     public Vector2 GetLocalNormal()
     {
         jniGetLocalNormal( Addr, _tmpFloat );
@@ -74,6 +88,9 @@ public class Manifold( long a )
         return _localNormal;
     }
 
+    /// <summary>
+    /// Gets the local point of the manifold.
+    /// </summary>
     public Vector2 GetLocalPoint()
     {
         jniGetLocalPoint( Addr, _tmpFloat );
@@ -83,6 +100,9 @@ public class Manifold( long a )
         return _localPoint;
     }
 
+    /// <summary>
+    /// Gets the manifold points.
+    /// </summary>
     public ManifoldPoint[] GetPoints()
     {
         int count = jniGetPointCount( Addr );
@@ -145,24 +165,6 @@ public class Manifold( long a )
 
         return (jint)manifold->points[idx].id.key;
     */
-
-    // ========================================================================
-    // ========================================================================
-
-    public class ManifoldPoint
-    {
-        public Vector2 LocalPoint     { get; set; } = new();
-        public float   NormalImpulse  { get; set; }
-        public float   TangentImpulse { get; set; }
-        public int     ContactID      { get; set; }
-
-        // ====================================================================
-
-        public override string ToString()
-        {
-            return $"id: {ContactID}, {LocalPoint}, {NormalImpulse}, {TangentImpulse}";
-        }
-    }
 }
 
 // ============================================================================

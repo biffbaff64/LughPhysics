@@ -22,10 +22,6 @@
 // SOFTWARE.
 // ///////////////////////////////////////////////////////////////////////////////
 
-using System.Runtime.InteropServices;
-
-using JetBrains.Annotations;
-
 namespace LughPhysics.Source;
 
 [PublicAPI]
@@ -34,25 +30,23 @@ public class Contact
     /// the address 
     public long Addr;
 
-    private long CheckedAddr => Addr != 0
-        ? Addr
-        : throw new ObjectDisposedException( nameof( Contact ), "This contact is no longer valid: its World was disposed." );
-
     /// the world 
     protected World World;
 
     /// the world manifold 
     protected WorldManifold WorldManifold = new WorldManifold();
 
+    // ========================================================================
+
     private float[] _tmp = new float[ 8 ];
 
     // ========================================================================
 
     /// <summary>
-    /// 
+    /// Creates a new contact object.
     /// </summary>
-    /// <param name="world"></param>
-    /// <param name="addr"></param>
+    /// <param name="world"> The world that owns this contact. </param>
+    /// <param name="addr"> The native address of the contact. </param>
     public Contact( World world, long addr )
     {
         this.Addr  = addr;
@@ -206,6 +200,18 @@ public class Contact
     {
         jniSetTangentSpeed( CheckedAddr, speed );
     }
+
+    /// <summary>
+    /// Gets the native contact address, throwing an exception if the contact is no longer valid.
+    /// </summary>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the contact address is zero because the owning world has been disposed.
+    /// </exception>
+    private long CheckedAddr => Addr != 0
+                                    ? Addr
+                                    : throw new ObjectDisposedException( nameof( Contact ),
+                                                                         "This contact is no longer valid: "
+                                                                       + "its World was disposed." );
 
     // ========================================================================
     // ========================================================================

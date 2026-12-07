@@ -27,6 +27,9 @@ using LughPhysics.Source.Shapes;
 
 namespace LughPhysics.Source;
 
+/// <summary>
+/// Represents a body in the physics world.
+/// </summary>
 [PublicAPI]
 public class Body
 {
@@ -36,16 +39,12 @@ public class Body
     public readonly Vector2 LinVelLoc   = new();
 
     public long              Addr     { get; set; }
-
-    internal long CheckedAddr => Addr != 0
-        ? Addr
-        : throw new ObjectDisposedException( nameof( Body ), "This body is no longer valid: its World was disposed, or the body was destroyed." );
     public object?           UserData { get; set; }
     public World             World    { get; init; }
     public List< JointEdge > Joints = new( 2 );
 
     // ========================================================================
-    
+
     private readonly Transform       _transform      = new();
     private readonly Vector2         _position       = new();
     private readonly Vector2         _worldCenter    = new();
@@ -629,8 +628,6 @@ public class Body
         return Joints;
     }
 
-    // ========================================================================
-
     /// <summary>
     /// Get / Set the sleep state of the body. A sleeping body has very low CPU cost.
     /// </summary>
@@ -700,10 +697,24 @@ public class Body
         set => jniSetGravityScale( CheckedAddr, value );
     }
 
+    /// <summary>
+    /// Gets the native address of this body after verifying that it is still valid.
+    /// </summary>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the body has been destroyed or its world has been disposed.
+    /// </exception>
+    internal long CheckedAddr => Addr != 0
+                                     ? Addr
+                                     : throw new ObjectDisposedException( nameof( Body ),
+                                                                          "This body is no longer valid: its "
+                                                                        + "World was disposed, or the body "
+                                                                        + "was destroyed." );
+
     // ========================================================================
     // ========================================================================
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniCreateFixture_9", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniCreateFixture_9",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateFixture(
         long addr,
         long shapeAddr,
@@ -731,7 +742,8 @@ public class Body
         return (jlong)body->CreateFixture( &fixtureDef );
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniCreateFixture_3", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniCreateFixture_3",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern long jniCreateFixture( long addr, long shapeAddr, float density );
     /*
         b2Body* body = (b2Body*)addr;
@@ -739,7 +751,8 @@ public class Body
         return (jlong)body->CreateFixture( shape, density );
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetTransform", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetTransform",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetTransform(
         long addr,
         float positionX,
@@ -750,7 +763,8 @@ public class Body
         body->SetTransform(b2Vec2(positionX, positionY), angle);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetTransform", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetTransform",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetTransform( long addr, [In, Out] float[] vals );
     /*
         b2Body* body = (b2Body*)addr;
@@ -761,7 +775,8 @@ public class Body
         vals[3] = t.q.s;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetPosition", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetPosition",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetPosition( long addr, long positionAddr );
     /*
         b2Body* body = (b2Body*)addr;
@@ -778,7 +793,8 @@ public class Body
         return body->GetAngle();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetWorldCenter", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetWorldCenter",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetWorldCenter( long addr, long worldCenterAddr );
     /*
         b2Body* body = (b2Body*)addr;
@@ -788,7 +804,8 @@ public class Body
         worldCenter[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLocalCenter", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLocalCenter",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetLocalCenter( long addr, long localCenterAddr );
     /*
         b2Body* body = (b2Body*)addr;
@@ -798,14 +815,16 @@ public class Body
         localCenter[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetLinearVelocity", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetLinearVelocity",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetLinearVelocity( long addr, float x, float y );
     /*
         b2Body* body = (b2Body*)addr;
         body->SetLinearVelocity(b2Vec2(x, y));
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearVelocity", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearVelocity",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetLinearVelocity( long addr, long linearVelocityAddr );
     /*
         b2Body* body = (b2Body*)addr;
@@ -815,21 +834,24 @@ public class Body
         linearVelocity[1] = l.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetAngularVelocity", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetAngularVelocity",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetAngularVelocity( long addr, float omega );
     /*
         b2Body* body = (b2Body*)addr;
         body->SetAngularVelocity(omega);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetAngularVelocity", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetAngularVelocity",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern float jniGetAngularVelocity( long addr );
     /*
         b2Body* body = (b2Body*)addr;
         return body->GetAngularVelocity();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyForce", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyForce",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniApplyForce(
         long addr,
         float forceX,
@@ -842,13 +864,15 @@ public class Body
         body->ApplyForce(b2Vec2(forceX, forceY), b2Vec2(pointX, pointY), wake);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyTorque", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyTorque",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniApplyTorque( long addr, float torque, [MarshalAs( UnmanagedType.U1 )] bool wake ); /*
         b2Body* body = (b2Body*)addr;
         body->ApplyTorque(torque, wake);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyLinearImpulse", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyLinearImpulse",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniApplyLinearImpulse(
         long addr,
         float impulseX,
@@ -861,8 +885,10 @@ public class Body
         body->ApplyLinearImpulse( b2Vec2( impulseX, impulseY ), b2Vec2( pointX, pointY ), wake);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyAngularImpulse", CallingConvention = CallingConvention.Cdecl )]
-    private static extern void jniApplyAngularImpulse( long addr, float impulse, [MarshalAs( UnmanagedType.U1 )] bool wake );
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyAngularImpulse",
+                CallingConvention = CallingConvention.Cdecl )]
+    private static extern void jniApplyAngularImpulse( long addr, float impulse,
+                                                       [MarshalAs( UnmanagedType.U1 )] bool wake );
     /*
         b2Body* body = (b2Body*)addr;
         body->ApplyAngularImpulse(impulse, wake);
@@ -875,14 +901,16 @@ public class Body
         return body->GetMass();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetInertia", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetInertia",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern float jniGetInertia( long addr );
     /*
         b2Body* body = (b2Body*)addr;
         return body->GetInertia();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyForceToCenter", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniApplyForceToCenter",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniApplyForceToCenter(
         long addr,
         float forceX,
@@ -893,7 +921,8 @@ public class Body
         body->ApplyForceToCenter(b2Vec2(forceX, forceY), wake);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetMassData", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetMassData",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetMassData( long addr, [In, Out] float[] massData );
     /*
         b2Body* body = (b2Body*)addr;
@@ -905,7 +934,8 @@ public class Body
         massData[3] = m.I;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetMassData", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetMassData",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetMassData(
         long addr,
         float mass,
@@ -922,14 +952,16 @@ public class Body
         body->SetMassData(&m);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniResetMassData", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniResetMassData",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniResetMassData( long addr );
     /*
         b2Body* body = (b2Body*)addr;
         body->ResetMassData();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetWorldPoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetWorldPoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetWorldPoint(
         long addr,
         float localPointX,
@@ -943,7 +975,8 @@ public class Body
         worldPoint[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetWorldVector", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetWorldVector",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetWorldVector(
         long addr,
         float localVectorX,
@@ -957,7 +990,8 @@ public class Body
         worldVector[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLocalPoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLocalPoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetLocalPoint(
         long addr,
         float worldPointX,
@@ -971,7 +1005,8 @@ public class Body
         localPoint[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLocalVector", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLocalVector",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetLocalVector(
         long addr,
         float worldVectorX,
@@ -985,7 +1020,8 @@ public class Body
         worldVector[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearVelocityFromWorldPoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearVelocityFromWorldPoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetLinearVelocityFromWorldPoint(
         long addr,
         float worldPointX,
@@ -999,7 +1035,8 @@ public class Body
         linVelWorld[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearVelocityFromLocalPoint", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearVelocityFromLocalPoint",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniGetLinearVelocityFromLocalPoint(
         long addr,
         float localPointX,
@@ -1013,28 +1050,32 @@ public class Body
         linVelLoc[1] = w.Y;
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearDamping", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetLinearDamping",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern float jniGetLinearDamping( long addr );
     /*
         b2Body* body = (b2Body*)addr;
         return body->GetLinearDamping();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetLinearDamping", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetLinearDamping",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetLinearDamping( long addr, float linearDamping );
     /*
         b2Body* body = (b2Body*)addr;
         body->SetLinearDamping(linearDamping);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetAngularDamping", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetAngularDamping",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern float jniGetAngularDamping( long addr );
     /*
         b2Body* body = (b2Body*)addr;
         return body->GetAngularDamping();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetAngularDamping", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetAngularDamping",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetAngularDamping( long addr, float angularDamping );
     /*
         b2Body* body = (b2Body*)addr;
@@ -1082,14 +1123,16 @@ public class Body
         return body->IsBullet();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetSleepingAllowed", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetSleepingAllowed",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetSleepingAllowed( long addr, [MarshalAs( UnmanagedType.U1 )] bool flag );
     /*
         b2Body* body = (b2Body*)addr;
         body->SetSleepingAllowed(flag);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniIsSleepingAllowed", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniIsSleepingAllowed",
+                CallingConvention = CallingConvention.Cdecl )]
     [return: MarshalAs( UnmanagedType.U1 )]
     private static extern bool jniIsSleepingAllowed( long addr );
     /*
@@ -1127,14 +1170,16 @@ public class Body
         return body->IsActive();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetFixedRotation", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetFixedRotation",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetFixedRotation( long addr, [MarshalAs( UnmanagedType.U1 )] bool flag );
     /*
         b2Body* body = (b2Body*)addr;
         body->SetFixedRotation(flag);
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniIsFixedRotation", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniIsFixedRotation",
+                CallingConvention = CallingConvention.Cdecl )]
     [return: MarshalAs( UnmanagedType.U1 )]
     private static extern bool jniIsFixedRotation( long addr );
     /*
@@ -1142,14 +1187,16 @@ public class Body
         return body->IsFixedRotation();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetGravityScale", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniGetGravityScale",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern float jniGetGravityScale( long addr );
     /*
         b2Body* body = (b2Body*)addr;
         return body->GetGravityScale();
     */
 
-    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetGravityScale", CallingConvention = CallingConvention.Cdecl )]
+    [DllImport( Box2D.Box2DDllFile, EntryPoint = "lb2_Body_jniSetGravityScale",
+                CallingConvention = CallingConvention.Cdecl )]
     private static extern void jniSetGravityScale( long addr, float scale );
     /*
         b2Body* body = (b2Body*)addr;

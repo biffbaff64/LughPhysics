@@ -56,10 +56,6 @@ public abstract class Shape
     /** the address of the shape **/
     public long Addr;
 
-    internal long CheckedAddr => Addr != 0
-        ? Addr
-        : throw new ObjectDisposedException( nameof( Shape ), "This shape has been disposed." );
-
     /// <summary>
     /// Get the type of this shape. You can use this to down cast to the concrete shape.
     /// </summary>
@@ -99,6 +95,15 @@ public abstract class Shape
         jniDispose( Addr );
         Addr = 0;
     }
+
+    /// <summary>
+    /// Returns the native address of this shape.
+    /// </summary>
+    /// <exception cref="ObjectDisposedException"> This shape has been disposed. </exception>
+    internal long CheckedAddr => Addr != 0
+                                     ? Addr
+                                     : throw new ObjectDisposedException( nameof( Shape ),
+                                                                          "This shape has been disposed." );
 
     // ========================================================================
     // ========================================================================
