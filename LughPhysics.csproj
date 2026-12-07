@@ -1,23 +1,64 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
+        <AssemblyName>LughPhysics</AssemblyName>
+        <RootNamespace>LughPhysics</RootNamespace>
         <LangVersion>latestmajor</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <TargetFrameworks>net9.0;net10.0;net8.0</TargetFrameworks>
+        <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    </PropertyGroup>
+
+    <!-- Package metadata. -->
+    <PropertyGroup>
+        <PackageId>LughPhysics</PackageId>
+        <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+        <Title>LughPhysics</Title>
+        <Version>1.0.0</Version>
+        <AssemblyVersion>0.0.0.1</AssemblyVersion>
+        <FileVersion>0.0.0.1</FileVersion>
+        <Description>C# Box2D wrapper for LughSharpFramework.</Description>
+        <PackageTags>CSharp;2D;Physics;Box2D;LughSharp;</PackageTags>
+        <PackageReleaseNotes>Initial release</PackageReleaseNotes>
+        <Authors>Richard Ikin</Authors>
+        <Company>Circa64 Software Projects</Company>
+        <Copyright>Copyright 2024 Circa64 Software Projects</Copyright>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/biffbaff64/LughPhysics</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/biffbaff64/LughPhysics</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>lughicon.png</PackageIcon>
+    </PropertyGroup>
+
+    <!-- Deterministic, reproducible builds when running under CI (GitHub Actions sets GITHUB_ACTIONS=true). -->
+    <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+        <!-- Annotations are compile-time only; don't force them on package consumers. -->
+        <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\LughSharpFramework\LughSharp\LughSharp.csproj" />
+        <!-- Becomes a NuGet dependency on the LughSharp package (same version as LughSharp.csproj) when packed. -->
+        <ProjectReference Include="..\LughSharpFramework\LughSharp\LughSharp.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <!-- Native Box2D shim, built from native/ (see BUILDING.md). Lands in runtimes/<rid>/native next to the app. -->
-      <None Include="native\runtimes\**\*.*" Link="runtimes\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="runtimes\%(RecursiveDir)" />
+        <None Include="README.md" Pack="true" PackagePath="\"/>
+        <None Include="..\LughSharpFramework\LughSharp\assets\lughicon.png" Pack="true" PackagePath="\" Visible="false"/>
+    </ItemGroup>
+
+    <!-- Native Box2D shim, built from native/ (see BUILDING.md). -->
+    <ItemGroup>
+        <None Remove="native\runtimes\**"/>
+        <!-- Packed under runtimes\<rid>\native\ so NuGet consumers resolve the right one per platform. -->
+        <None Include="native\runtimes\**\native\*.dll" Pack="true" PackagePath="runtimes\" Visible="false"/>
+        <!-- NB: NuGet appends %(RecursiveDir) (e.g. win-x64\native\) to a PackagePath ending in '\' itself. -->
+        <!-- Local builds and ProjectReference consumers: copy to the output under runtimes\<rid>\native\. -->
+        <None Include="native\runtimes\**\native\*.dll" Link="runtimes\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="false"/>
     </ItemGroup>
 
 </Project>
