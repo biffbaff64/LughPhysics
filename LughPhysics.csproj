@@ -60,5 +60,10 @@
         <!-- Local builds and ProjectReference consumers: copy to the output under runtimes\<rid>\native\. -->
         <None Include="native\runtimes\**\native\*.dll" Link="runtimes\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="false"/>
     </ItemGroup>
+    <ItemGroup>
+      <Content Update="Assets\Circa64_Main_Logo.png">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
 
 </Project>

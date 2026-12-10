@@ -45,6 +45,7 @@ public enum PhysicsBodyType
     DynamicSensor,
     DynamicBouncy,
     DynamicCircle,
+    DynamicCircleBouncy,
     DynamicCircleSensor,
     DynamicPushable,
     DynamicHeavy,

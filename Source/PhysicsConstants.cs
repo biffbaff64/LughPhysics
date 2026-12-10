@@ -61,16 +61,17 @@ public class PhysicsConstants
     // ----------------------------------------------------
 
     /// <summary>
-    /// Represents a friction coefficient value of zero, indicating a physics environment
-    /// without surface resistance or opposing force to motion.
-    /// This value can be used to simulate perfectly smooth or frictionless scenarios.
+    /// Represents a friction coefficient value of zero, indicating a physics
+    /// environment without surface resistance or opposing force to motion. This
+    /// value can be used to simulate perfectly smooth or frictionless scenarios.
     /// </summary>
     public static float ZeroFriction { get; set; } = 0.0f;
 
     /// <summary>
-    /// Represents the maximum friction value used to simulate surfaces with complete resistance
-    /// to sliding motion between contacting objects in a physics environment.
-    /// It can be used to model scenarios where no slipping occurs, such as high-traction surfaces.
+    /// Represents the maximum friction value used to simulate surfaces with complete
+    /// resistance to sliding motion between contacting objects in a physics environment.
+    /// It can be used to model scenarios where no slipping occurs, such as high-traction
+    /// surfaces.
     /// </summary>
     public static float FullFriction { get; set; } = 1.0f;
 
@@ -83,24 +84,25 @@ public class PhysicsConstants
     // ----------------------------------------------------
 
     /// <summary>
-    /// Specifies a restitution value of zero, resulting in no bounce or energy retention
-    /// upon collision. This property is typically used to model perfectly inelastic impacts
-    /// where objects do not rebound.
+    /// Specifies a restitution value of zero, resulting in no bounce or energy
+    /// retention upon collision. This property is typically used to model perfectly
+    /// inelastic impacts where objects do not rebound.
     /// </summary>
     public static float ZeroRestitution { get; set; } = 0.0f;
 
     /// <summary>
-    /// Represents the highest possible restitution value, indicating a perfectly elastic collision
-    /// where no kinetic energy is lost during impact.
-    /// This value is commonly used in simulations where objects are expected to bounce maximally
-    /// upon collision, such as in scenarios involving elastic materials.
+    /// Represents the highest possible restitution value, indicating a perfectly
+    /// elastic collision where no kinetic energy is lost during impact.
+    /// This value is commonly used in simulations where objects are expected to
+    /// bounce maximally upon collision, such as in scenarios involving elastic
+    /// materials.
     /// </summary>
     public static float FullRestitution { get; set; } = 1.0f;
 
     public static float LowRestitution       { get; set; } = 0.1f;
     public static float MediumLowRestitution { get; set; } = 0.25f;
     public static float MediumRestitution    { get; set; } = 0.5f;
-    public static float HighRestitution      { get; set; } = 0.8f;
+    public static float HighRestitution      { get; set; } = 1.0f;
     public static float DefaultRestitution   { get; set; } = 0.8f;
 
     // ----------------------------------------------------
@@ -114,8 +116,8 @@ public class PhysicsConstants
 
     /// <summary>
     /// Represents the default density value of a physical object in the simulation,
-    /// typically used to calculate mass relative to its volume.
-    /// This value determines how an object interacts with forces like gravity and collisions.
+    /// typically used to calculate mass relative to its volume. This value determines
+    /// how an object interacts with forces like gravity and collisions.
     /// </summary>
     public static float FullDensity { get; set; } = 1.0f;
 

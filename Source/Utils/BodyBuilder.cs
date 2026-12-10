@@ -100,7 +100,7 @@ public class BodyBuilder( float ppm, World world )
 
                 break;
             }
-            
+
             // ----------------------------------------------------------------
 
             case PhysicsBodyType.DynamicHeavy:
@@ -119,7 +119,7 @@ public class BodyBuilder( float ppm, World world )
 
                 break;
             }
-            
+
             // ----------------------------------------------------------------
 
             case PhysicsBodyType.DynamicPushable:
@@ -138,10 +138,11 @@ public class BodyBuilder( float ppm, World world )
 
                 break;
             }
-            
+
             // ----------------------------------------------------------------
 
             case PhysicsBodyType.DynamicCircle:
+            case PhysicsBodyType.DynamicCircleBouncy:
             case PhysicsBodyType.DynamicCircleSensor:
             {
                 var circle = new Circle
@@ -150,10 +151,21 @@ public class BodyBuilder( float ppm, World world )
                     Y      = rectangle.Y,
                     Radius = ( rectangle.Width / 2 ) / ppm
                 };
-                descriptor.Shape       = CreateCircleShape( circle );
-                descriptor.Density     = PhysicsConstants.DefaultDensity;
-                descriptor.Friction    = PhysicsConstants.LowFriction;
-                descriptor.Restitution = PhysicsConstants.MediumLowRestitution;
+                
+                descriptor.Shape   = CreateCircleShape( circle );
+                descriptor.Density = PhysicsConstants.DefaultDensity;
+
+                if ( bodyType == PhysicsBodyType.DynamicCircleBouncy )
+                {
+                    descriptor.Restitution = PhysicsConstants.DefaultRestitution;
+                    descriptor.Friction    = PhysicsConstants.ZeroFriction;
+                }
+                else
+                {
+                    descriptor.Restitution = PhysicsConstants.LowRestitution;
+                    descriptor.Friction    = PhysicsConstants.DefaultFriction;
+                }
+
                 descriptor.Filter = new CollisionFilter
                     (
                      bodyCategory,
@@ -164,7 +176,7 @@ public class BodyBuilder( float ppm, World world )
 
                 break;
             }
-            
+
             // ----------------------------------------------------------------
 
             case PhysicsBodyType.Static:
@@ -184,7 +196,7 @@ public class BodyBuilder( float ppm, World world )
 
                 break;
             }
-            
+
             // ----------------------------------------------------------------
 
             default:
@@ -193,8 +205,6 @@ public class BodyBuilder( float ppm, World world )
             }
         }
 
-        TraceLog.Debug( $"body created: {body.Addr}" );
-        
         return body;
     }
 
@@ -234,7 +244,7 @@ public class BodyBuilder( float ppm, World world )
         shape.Dispose();
 
         return body;
-    } 
+    }
 
     /// <summary>
     /// Creates a Dynamic Box2D body which can be assigned to a <see cref="Sprite2D"/>.
