@@ -125,7 +125,7 @@ public class Box2DDebugRenderer
         {
             world.GetJoints( _joints );
 
-            foreach ( Joint joint in  _joints )
+            foreach ( Joint joint in _joints )
             {
                 DrawJoint( joint );
             }
@@ -138,12 +138,12 @@ public class Box2DDebugRenderer
             Renderer.Begin( ShapeRenderer.ShapeRenderType.Points );
 
             List< Contact > contactList = world.GetContactList();
-            
+
             foreach ( Contact contact in contactList )
             {
                 DrawContact( contact );
             }
-            
+
             Renderer.End();
         }
     }
@@ -151,9 +151,9 @@ public class Box2DDebugRenderer
     protected void RenderBody( Body body )
     {
         Transform transform = body.GetTransform();
-        
+
         List< Fixture > fixtureList = body.GetFixtureList();
-        
+
         foreach ( Fixture fixture in fixtureList )
         {
             if ( _drawBodies )
@@ -198,12 +198,12 @@ public class Box2DDebugRenderer
     {
         if ( fixture.GetFixtureType() == Shape.ShapeTypes.Circle )
         {
-            var shape  = ( CircleShape )fixture.GetShape();
-            float       radius = shape.GetRadius();
-            
+            var   shape  = ( CircleShape )fixture.GetShape();
+            float radius = shape.GetRadius();
+
             _vertices[ 0 ].Set( shape.GetPosition() );
             transform.Mul( _vertices[ 0 ] );
-            
+
             _lower.Set( _vertices[ 0 ].X - radius, _vertices[ 0 ].Y - radius );
             _upper.Set( _vertices[ 0 ].X + radius, _vertices[ 0 ].Y + radius );
 
@@ -218,7 +218,7 @@ public class Box2DDebugRenderer
         else if ( fixture.GetFixtureType() == Shape.ShapeTypes.Polygon )
         {
             var shape       = ( PolygonShape )fixture.GetShape();
-            int          vertexCount = shape.GetVertexCount();
+            int vertexCount = shape.GetVertexCount();
 
             shape.GetVertex( 0, _vertices[ 0 ] );
             _lower.Set( transform.Mul( _vertices[ 0 ] ) );
@@ -228,7 +228,7 @@ public class Box2DDebugRenderer
             {
                 shape.GetVertex( i, _vertices[ i ] );
                 transform.Mul( _vertices[ i ] );
-                
+
                 _lower.X = Math.Min( _lower.X, _vertices[ i ].X );
                 _lower.Y = Math.Min( _lower.Y, _vertices[ i ].Y );
                 _upper.X = Math.Max( _upper.X, _vertices[ i ].X );
@@ -253,10 +253,10 @@ public class Box2DDebugRenderer
         if ( fixture.GetFixtureType() == Shape.ShapeTypes.Circle )
         {
             var circle = ( CircleShape )fixture.GetShape();
-            
+
             _t.Set( circle.GetPosition() );
             transform.Mul( _t );
-            
+
             DrawSolidCircle
                 (
                  _t,
@@ -271,12 +271,12 @@ public class Box2DDebugRenderer
         if ( fixture.GetFixtureType() == Shape.ShapeTypes.Edge )
         {
             var edge = ( EdgeShape )fixture.GetShape();
-            
+
             edge.GetVertex1( _vertices[ 0 ] );
             edge.GetVertex2( _vertices[ 1 ] );
             transform.Mul( _vertices[ 0 ] );
             transform.Mul( _vertices[ 1 ] );
-            
+
             DrawSolidPolygon( _vertices, 2, color, true );
 
             return;
@@ -285,7 +285,7 @@ public class Box2DDebugRenderer
         if ( fixture.GetFixtureType() == Shape.ShapeTypes.Polygon )
         {
             var chain       = ( PolygonShape )fixture.GetShape();
-            int          vertexCount = chain.GetVertexCount();
+            int vertexCount = chain.GetVertexCount();
 
             for ( var i = 0; i < vertexCount; i++ )
             {
@@ -301,7 +301,7 @@ public class Box2DDebugRenderer
         if ( fixture.GetFixtureType() == Shape.ShapeTypes.Chain )
         {
             var chain       = ( ChainShape )fixture.GetShape();
-            int        vertexCount = chain.GetVertexCount();
+            int vertexCount = chain.GetVertexCount();
 
             for ( var i = 0; i < vertexCount; i++ )
             {
@@ -313,8 +313,8 @@ public class Box2DDebugRenderer
         }
     }
 
-    private readonly Vector2 _f = new();
-    private readonly Vector2 _v = new();
+    private readonly Vector2 _f  = new();
+    private readonly Vector2 _v  = new();
     private readonly Vector2 _lv = new();
 
     private void DrawSolidCircle( Vector2 center, float radius, Vector2 axis, Color color )
@@ -327,7 +327,7 @@ public class Box2DDebugRenderer
         for ( var i = 0; i < 20; i++, angle += angleInc )
         {
             _v.Set( ( ( float )Math.Cos( angle ) * radius ) + center.X,
-                   ( ( float )Math.Sin( angle ) * radius ) + center.Y );
+                    ( ( float )Math.Sin( angle ) * radius ) + center.Y );
 
             if ( i == 0 )
             {
@@ -379,9 +379,9 @@ public class Box2DDebugRenderer
         }
         else if ( joint.GetJointType() == JointDef.JointType.PulleyJoint )
         {
-            var pulley = ( PulleyJoint )joint;
-            Vector2     s1     = pulley.GetGroundAnchorA();
-            Vector2     s2     = pulley.GetGroundAnchorB();
+            var     pulley = ( PulleyJoint )joint;
+            Vector2 s1     = pulley.GetGroundAnchorA();
+            Vector2 s2     = pulley.GetGroundAnchorB();
 
             DrawSegment( s1, p1, JointColor );
             DrawSegment( s2, p2, JointColor );
@@ -413,7 +413,7 @@ public class Box2DDebugRenderer
         {
             return;
         }
-        
+
         WorldManifold worldManifold = contact.GetWorldManifold();
 
         if ( worldManifold.NumContactPoints == 0 )
@@ -424,7 +424,7 @@ public class Box2DDebugRenderer
         Vector2 point = worldManifold.ContactPoints[ 0 ];
 
         Color color = GetColorByBody( body );
-        
+
         Renderer.SetColor( color.R, color.G, color.B, color.A );
         Renderer.Point( point.X, point.Y, 0 );
     }
