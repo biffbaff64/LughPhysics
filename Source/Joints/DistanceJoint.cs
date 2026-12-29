@@ -29,19 +29,18 @@ namespace LughPhysics.Source.Joints;
 /// distance from each other. You can view this as a massless, rigid rod.
 /// </summary>
 [PublicAPI]
-public class DistanceJoint : Joint
+public class DistanceJoint( World world, long addr ) : Joint( world, addr )
 {
     private readonly float[] _tmp          = new float[ 2 ];
     private readonly Vector2 _localAnchorA = new();
     private readonly Vector2 _localAnchorB = new();
 
     // ========================================================================
-    
-    public DistanceJoint( World world, long addr )
-        : base( world, addr )
-    {
-    }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <returns></returns>
     public Vector2 GetLocalAnchorA()
     {
         jniGetLocalAnchorA( CheckedAddr, _tmp );
@@ -51,6 +50,10 @@ public class DistanceJoint : Joint
         return _localAnchorA;
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <returns></returns>
     public Vector2 GetLocalAnchorB()
     {
         jniGetLocalAnchorB( CheckedAddr, _tmp );
